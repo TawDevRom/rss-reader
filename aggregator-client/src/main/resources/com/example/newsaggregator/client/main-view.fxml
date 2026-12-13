@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.newsaggregator.client.MainController">
+    <top>
+        <VBox spacing="12" styleClass="toolbar">
+            <padding><Insets top="18" right="20" bottom="14" left="20"/></padding>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="Новости" styleClass="main-title" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button text="Обновить RSS" onAction="#handleRefresh" styleClass="primary-button" />
+                <Button text="Экспорт CSV" onAction="#handleExport" />
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <TextField fx:id="searchField" promptText="Поиск по заголовку и описанию…" onAction="#handleSearch" HBox.hgrow="ALWAYS" />
+                <CheckBox fx:id="unreadOnlyCheck" text="Только непрочитанные" onAction="#handleSearch" />
+                <Button text="Найти" onAction="#handleSearch" />
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <ListView fx:id="articleList" styleClass="article-list" />
+    </center>
+    <bottom>
+        <VBox spacing="8" styleClass="bottom-panel">
+            <padding><Insets top="10" right="20" bottom="12" left="20"/></padding>
+            <Label text="Добавить RSS-источник" styleClass="section-title" />
+            <HBox spacing="8">
+                <TextField fx:id="sourceNameField" promptText="Название источника" prefWidth="230" />
+                <TextField fx:id="feedUrlField" promptText="https://example.com/rss.xml" HBox.hgrow="ALWAYS" />
+                <Button text="Добавить" onAction="#handleAddSource" />
+            </HBox>
+            <Label fx:id="statusLabel" text="Подключение к серверу…" styleClass="status-label" />
+        </VBox>
+    </bottom>
+</BorderPane>

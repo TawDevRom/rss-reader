@@ -1,0 +1,17 @@
+.root { -fx-font-family: "Segoe UI", sans-serif; -fx-font-size: 13px; -fx-background-color: #f4f7fb; }
+.toolbar, .bottom-panel { -fx-background-color: white; }
+.toolbar { -fx-border-color: transparent transparent #dbe3ec transparent; }
+.bottom-panel { -fx-border-color: #dbe3ec transparent transparent transparent; }
+.main-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #14243a; }
+.section-title { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #233b5d; }
+.status-label { -fx-text-fill: #63738a; -fx-font-size: 11px; }
+.article-list { -fx-background-color: transparent; -fx-padding: 12px; }
+.article-list .list-cell { -fx-background-color: transparent; -fx-padding: 5px 3px; }
+.article-card { -fx-background-color: white; -fx-padding: 14px; -fx-background-radius: 10px; -fx-border-color: #e0e7ef; -fx-border-radius: 10px; }
+.article-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #183153; }
+.article-meta { -fx-font-size: 11px; -fx-text-fill: #6b7c91; }
+.button { -fx-background-radius: 7px; -fx-cursor: hand; }
+.primary-button { -fx-background-color: #215db5; -fx-text-fill: white; }
+.text-field { -fx-background-radius: 7px; -fx-border-radius: 7px; -fx-border-color: #d2dce8; }
+
+.source-header { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #215db5; -fx-padding: 10px 4px 4px 4px; }
