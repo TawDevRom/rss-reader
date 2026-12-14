@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Агрегатор новостей — вариант 6</title>
+<style>
+:root{--ink:#17243a;--muted:#607089;--blue:#2864dc;--cyan:#34b8c5;--paper:#f4f7fc;--line:#dce5f1;--navy:#101a2d;--green:#168765;--orange:#da8a2d;--code:#0e1728}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#dfe6f0;color:var(--ink);font-family:Arial,"DejaVu Sans",sans-serif}
+.slide{width:13.333in;height:7.5in;position:relative;overflow:hidden;padding:.55in .72in .48in;background:linear-gradient(140deg,#fbfdff 0%,#f2f6fc 65%,#e9f2fb 100%);page-break-after:always;break-after:page;}
+.slide:last-child{page-break-after:auto;break-after:auto}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#6b7b92;font-size:10pt;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px}
+.kicker{color:var(--blue);font-size:11pt;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:39pt;line-height:1.04;margin:16px 0 16px;letter-spacing:-.03em;color:var(--navy)}h2{font-size:27pt;line-height:1.1;margin:7px 0 18px;color:var(--navy);letter-spacing:-.025em}h3{font-size:14pt;margin:0 0 8px;color:#23436d}p{font-size:13pt;line-height:1.45;margin:6px 0;color:#52637c}.sub{font-size:18pt;line-height:1.35;max-width:820px;color:#53657d}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chip{padding:9px 13px;border-radius:20px;background:#e6efff;color:#2855a2;font-size:11pt;font-weight:bold;border:1px solid #d5e3fb}
+.footer{position:absolute;left:.72in;right:.72in;bottom:.22in;display:flex;justify-content:space-between;color:#8090a5;font-size:9pt;border-top:1px solid var(--line);padding-top:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:0 8px 22px rgba(30,60,100,.045)}.card h3{margin-bottom:7px}.card p,.card li{font-size:11.5pt;line-height:1.38}.number{font-size:26pt;font-weight:800;color:var(--blue);margin-bottom:4px}.muted{color:var(--muted)}ul{margin:8px 0;padding-left:20px}li{margin:5px 0;font-size:12pt;line-height:1.35}
+.flow{display:flex;align-items:stretch;gap:8px;margin:18px 0}.flow .node{flex:1;background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:94px}.node strong{font-size:12pt;color:#1f3a5e}.node small{font-size:9.5pt;color:#65758c;margin-top:6px}.arrow{align-self:center;color:var(--blue);font-size:20pt;font-weight:bold}.tag{display:inline-block;border-radius:5px;padding:4px 8px;background:#edf3ff;color:#315b9d;font-size:9pt;font-weight:bold;margin:3px 4px 2px 0}
+pre{background:var(--code);color:#eaf1ff;padding:14px 16px;border-radius:12px;font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:9.3pt;line-height:1.4;white-space:pre-wrap;overflow:hidden;margin:8px 0}code{font-family:Consolas,"DejaVu Sans Mono",monospace}.code-label{font-size:9pt;color:#8da7d7;text-transform:uppercase;letter-spacing:.1em;margin:4px 0}
+.db{display:grid;grid-template-columns:1fr 100px 1.18fr;align-items:center;gap:8px;margin:20px 4px}.tablebox{border:1px solid #bbcee8;border-radius:13px;background:#fff;overflow:hidden;box-shadow:0 6px 16px rgba(25,60,100,.04)}.tablehead{background:#e8f0ff;color:#214b91;padding:11px 14px;font-weight:bold;font-size:13pt}.tablebody{padding:10px 14px}.field{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf1f7;padding:5px 0;font-size:10.5pt}.field:last-child{border-bottom:0}.pk{color:#b16b17;font-weight:bold;font-size:9pt}.fk{color:#168765;font-weight:bold;font-size:9pt}.relationship{text-align:center;color:#3b68b4;font-weight:bold;font-size:10.5pt}.relationship .line{height:2px;background:#6c8fc8;margin:7px 0;position:relative}.relationship .line:after{content:"▶";position:absolute;right:-2px;top:-10px;color:#6c8fc8;font-size:15pt}
+.api{width:100%;border-collapse:collapse;font-size:10.5pt;background:white;border-radius:12px;overflow:hidden}.api th{background:#e7efff;text-align:left;color:#274f91}.api td,.api th{padding:8px 10px;border-bottom:1px solid #e8edf5}.method{font-weight:bold;color:#1d6e58;white-space:nowrap}
+.status{background:#fff8e9;border:1px solid #f1d8a8;border-left:5px solid var(--orange);border-radius:11px;padding:12px 15px;color:#6c4a16;font-size:11pt;line-height:1.4}.good{background:#eaf8f3;border:1px solid #cceadd;border-left:5px solid var(--green);border-radius:11px;padding:12px 15px;color:#245b4c;font-size:11pt;line-height:1.4}
+.hero{margin-top:.55in;max-width:1000px}.hero .bigmark{width:74px;height:74px;border-radius:21px;background:linear-gradient(140deg,var(--blue),var(--cyan));display:grid;place-items:center;color:white;font-size:31pt;font-weight:800;box-shadow:0 14px 30px rgba(40,100,220,.25)}.hero h1{font-size:51pt;margin-top:23px}.hero .sub{max-width:850px}.accent-bar{width:84px;height:6px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px;margin:18px 0}
+@media print{html,body{background:white}.slide{margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:13.333in 7.5in;margin:0}}
+</style>
+</head>
+<body>
+<section class="slide">
+  <div class="topline"><span>Интеграционный проект · Java 25</span><span>Вариант 6</span></div>
+  <div class="hero">
+    <div class="bigmark">N</div>
+    <div class="kicker" style="margin-top:28px">Система сбора и чтения RSS-лент</div>
+    <h1>Агрегатор<br>новостей</h1>
+    <div class="accent-bar"></div>
+    <p class="sub">Единая лента публикаций из нескольких источников: загрузка, разбор, хранение, поиск и экспорт новостей.</p>
+    <div class="chips"><span class="chip">Java 25</span><span class="chip">JavaFX 25</span><span class="chip">Spring Boot 3.5</span><span class="chip">Hibernate 6</span><span class="chip">PostgreSQL 16</span></div>
+  </div>
+  <div class="footer"><span>Агрегатор новостей</span><span>Выполнил(а): ____________________</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>01 · Назначение</span><span>Агрегатор новостей</span></div>
+  <div class="kicker">Цель и задачи</div><h2>Зачем нужен агрегатор</h2>
+  <p class="sub" style="font-size:16pt;max-width:1050px">Приложение собирает публикации из RSS/Atom-источников и предоставляет единое место для просмотра и обработки новостей.</p>
+  <div class="grid3" style="margin-top:24px">
+    <div class="card"><div class="number">01</div><h3>Сбор публикаций</h3><p>Добавление RSS-адресов, ручное и периодическое обновление, параллельная загрузка лент.</p></div>
+    <div class="card"><div class="number">02</div><h3>Обработка данных</h3><p>Извлечение заголовка, ссылки, описания, даты и изображения; устранение повторов по GUID.</p></div>
+    <div class="card"><div class="number">03</div><h3>Работа с лентой</h3><p>Поиск и фильтрация, группировка по источникам, отметка прочитанного и экспорт CSV.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Входные данные</h3><p>RSS 2.0 и Atom XML от внешних новостных сайтов. URL источника хранится отдельно от статей.</p></div>
+    <div class="card"><h3>Результат</h3><p>Список новостей с датой, источником, кратким описанием и ссылкой на оригинальную публикацию.</p></div>
+  </div>
+  <div class="footer"><span>Назначение проекта</span><span>02 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>02 · Архитектура</span><span>Разделение ответственности</span></div>
+  <div class="kicker">Три основных модуля</div><h2>Архитектура приложения</h2>
+  <div class="grid3" style="margin-top:20px">
+    <div class="card" style="border-top:5px solid #32a6bf"><span class="tag">aggregator-core</span><h3>Общая логика</h3><p>DTO, модели RSS, регулярный парсер, пользовательские исключения, аннотация и рефлексивная валидация.</p></div>
+    <div class="card" style="border-top:5px solid #2864dc"><span class="tag">aggregator-server</span><h3>Сервер</h3><p>Spring Boot REST API, JPA-сущности, репозитории, бизнес-сервисы, планировщик, PostgreSQL и Flyway.</p></div>
+    <div class="card" style="border-top:5px solid #168765"><span class="tag">aggregator-client</span><h3>Клиент</h3><p>JavaFX, FXML и CSS. HTTP-запросы выполняются асинхронно, интерфейс не блокируется.</p></div>
+  </div>
+  <div class="flow" style="margin-top:26px">
+    <div class="node"><strong>RSS / Atom</strong><small>Внешние источники</small></div><div class="arrow">→</div>
+    <div class="node"><strong>FeedFetcher</strong><small>HTTP-загрузка</small></div><div class="arrow">→</div>
+    <div class="node"><strong>RssParser</strong><small>Regex-разбор</small></div><div class="arrow">→</div>
+    <div class="node"><strong>FeedAggregatorService</strong><small>Параллельная обработка</small></div>
+  </div>
+  <div class="flow" style="margin-top:5px">
+    <div class="node"><strong>NewsService</strong><small>Проверка и сохранение</small></div><div class="arrow">→</div>
+    <div class="node"><strong>PostgreSQL</strong><small>Постоянное хранение</small></div><div class="arrow">→</div>
+    <div class="node"><strong>REST API</strong><small>Spring Boot</small></div><div class="arrow">→</div>
+    <div class="node"><strong>JavaFX</strong><small>Отображение новостей</small></div>
+  </div>
+  <div class="footer"><span>Архитектура и поток данных</span><span>03 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>03 · База данных</span><span>PostgreSQL 16 · Hibernate 6</span></div>
+  <div class="kicker">Реляционная модель</div><h2>Схема базы данных</h2>
+  <p>Две основные сущности связаны отношением «один источник — много публикаций».</p>
+  <div class="db">
+    <div class="tablebox">
+      <div class="tablehead">news_sources</div><div class="tablebody">
+        <div class="field"><span><b>id</b></span><span class="pk">PK · BIGINT</span></div>
+        <div class="field"><span>name</span><span>VARCHAR(140)</span></div>
+        <div class="field"><span>feed_url</span><span>VARCHAR(2048), UNIQUE</span></div>
+        <div class="field"><span>enabled</span><span>BOOLEAN</span></div>
+        <div class="field"><span>last_fetched_at</span><span>TIMESTAMPTZ</span></div>
+        <div class="field"><span>created_at</span><span>TIMESTAMPTZ</span></div>
+      </div>
+    </div>
+    <div class="relationship"><div>1</div><div class="line"></div><div>N</div><small>source_id</small></div>
+    <div class="tablebox">
+      <div class="tablehead">news_articles</div><div class="tablebody">
+        <div class="field"><span><b>id</b></span><span class="pk">PK · BIGINT</span></div>
+        <div class="field"><span>guid</span><span>VARCHAR(512), UNIQUE</span></div>
+        <div class="field"><span>title</span><span>VARCHAR(700)</span></div>
+        <div class="field"><span>description</span><span>TEXT</span></div>
+        <div class="field"><span>link / image_url</span><span>VARCHAR(2048)</span></div>
+        <div class="field"><span>published_at</span><span>TIMESTAMPTZ</span></div>
+        <div class="field"><span>is_read / created_at</span><span>BOOLEAN / TIMESTAMPTZ</span></div>
+        <div class="field"><span>source_id</span><span class="fk">FK → news_sources.id</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:3px">
+    <div class="card"><h3>Уникальность</h3><p>GUID публикации и URL RSS-источника имеют ограничения UNIQUE.</p></div>
+    <div class="card"><h3>Связь</h3><p>Внешний ключ `source_id`; при удалении источника связанные статьи удаляются каскадно.</p></div>
+    <div class="card"><h3>Индексы</h3><p>Индексы по дате публикации, источнику и признаку прочтения.</p></div>
+  </div>
+  <div class="footer"><span>Схема БД из Flyway V1__create_news_tables.sql</span><span>04 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>04 · Алгоритм</span><span>Сбор RSS/Atom</span></div>
+  <div class="kicker">Последовательность обработки</div><h2>Как загружаются новости</h2>
+  <div class="grid2" style="margin-top:12px">
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>1. Получение источников</h3><p>Сервер выбирает активные источники из `news_sources`.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3>2. Параллельная загрузка</h3><p>Для каждой RSS-ленты создаётся асинхронная задача в `ExecutorService`.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3>3. Разбор и проверка</h3><p>`RssParser` извлекает поля записи. GUID используется для отсечения повторов.</p></div>
+      <div class="card"><h3>4. Сохранение и статус</h3><p>Новые записи сохраняются через JPA; обновляется время последней успешной загрузки.</p></div>
+    </div>
+    <div>
+      <div class="code-label">Фрагмент FeedAggregatorService.java</div>
+      <pre><code>List&lt;CompletableFuture&lt;FeedResult&gt;&gt; tasks = sources.stream()
+    .map(source -&gt; CompletableFuture.supplyAsync(
+        () -&gt; refreshOne(
+            source.getId(),
+            source.getName(),
+            source.getFeedUrl()),
+        feedExecutor)
+        .exceptionally(error -&gt; new FeedResult(0, true)))
+    .toList();
+
+List&lt;FeedResult&gt; results = tasks.stream()
+    .map(CompletableFuture::join)
+    .toList();</code></pre>
+      <div class="good" style="margin-top:14px">Сбой отдельной ленты учитывается как ошибка источника и не должен прерывать обработку остальных задач.</div>
+    </div>
+  </div>
+  <div class="footer"><span>FeedAggregatorService · FeedFetcher · RssParser</span><span>05 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>05 · API и интерфейс</span><span>Клиент / сервер</span></div>
+  <div class="kicker">Взаимодействие компонентов</div><h2>REST API и JavaFX-клиент</h2>
+  <div class="grid2" style="grid-template-columns:1.15fr .85fr;gap:20px">
+    <div>
+      <table class="api">
+        <tr><th>Метод и маршрут</th><th>Назначение</th></tr>
+        <tr><td class="method">GET /api/news</td><td>Список, поиск и фильтрация</td></tr>
+        <tr><td class="method">GET /api/sources</td><td>Список RSS-источников</td></tr>
+        <tr><td class="method">POST /api/sources</td><td>Добавление RSS-источника</td></tr>
+        <tr><td class="method">POST /api/feeds/refresh</td><td>Ручное обновление лент</td></tr>
+        <tr><td class="method">PATCH /api/news/{id}/read</td><td>Отметка прочитанной новости</td></tr>
+        <tr><td class="method">GET /api/news/export.csv</td><td>Экспорт новостей в CSV</td></tr>
+        <tr><td class="method">GET /actuator/health</td><td>Состояние сервера и БД</td></tr>
+      </table>
+      <p class="muted" style="font-size:10pt;margin-top:9px">Также реализованы удаление источника, статус лент, топ публикаций и статистика по источникам.</p>
+    </div>
+    <div>
+      <div class="card"><h3>JavaFX-интерфейс</h3><ul>
+        <li>новостная лента с группировкой по источникам;</li>
+        <li>поиск по заголовку и описанию;</li>
+        <li>фильтр непрочитанных записей;</li>
+        <li>кнопка обновления RSS;</li>
+        <li>добавление источника;</li>
+        <li>экспорт CSV.</li>
+      </ul></div>
+      <div class="card" style="margin-top:12px"><h3>Сетевой обмен</h3><p>JavaFX `HttpClient.sendAsync` выполняет запросы в фоне. Результат передаётся в UI-поток через `Platform.runLater`.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>Spring MVC · Java HttpClient · FXML · CSS</span><span>06 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>06 · Темы курса</span><span>Матрица реализации</span></div>
+  <div class="kicker">Покрытие требований</div><h2>Коллекции, потоки и Stream API</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h3>Коллекции java.util</h3><p><span class="tag">ArrayList</span><span class="tag">HashSet</span><span class="tag">HashMap</span><span class="tag">TreeSet</span><span class="tag">ArrayDeque</span><span class="tag">PriorityQueue</span><span class="tag">ConcurrentHashMap</span></p><p>Применяются для снимка новостей, дедупликации, группировки, сортировки источников, очереди последних прочитанных и управления статусами.</p></div>
+    <div class="card"><h3>Многопоточность и асинхронность</h3><ul><li>`CompletableFuture` + `ExecutorService` для параллельной загрузки;</li><li>`@Scheduled` для фонового обновления;</li><li>`CompletableFuture.supplyAsync` для CSV;</li><li>`HttpClient.sendAsync` в JavaFX.</li></ul></div>
+    <div class="card"><h3>Stream API</h3><p><span class="tag">filter</span><span class="tag">map</span><span class="tag">distinct</span><span class="tag">sorted</span><span class="tag">limit</span><span class="tag">collect</span><span class="tag">groupingBy</span><span class="tag">counting</span><span class="tag">mapToInt</span></p><p>Фильтрация новостей, преобразование DTO, сортировка, ограничение выборки и статистика.</p></div>
+    <div class="card"><h3>ООП и обработка ошибок</h3><p>Разделение на controller / service / repository / entity / DTO. Собственные исключения: `FeedParsingException`, `NewsValidationException`, `NewsNotFoundException`. Общий обработчик `ApiExceptionHandler`.</p></div>
+  </div>
+  <div class="footer"><span>Обязательные темы интеграционного задания</span><span>07 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>07 · Дополнительные темы</span><span>Java 25</span></div>
+  <div class="kicker">Рефлексия · модули · файлы</div><h2>Ключевые фрагменты кода</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr;gap:15px">
+    <div>
+      <div class="code-label">Пользовательская аннотация</div>
+      <pre><code>@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.FIELD)
+public @interface NotBlankValue {
+    String message() default
+        "Поле не должно быть пустым";
+}</code></pre>
+      <div class="code-label">Проверка через Reflection API</div>
+      <pre><code>for (Field field : target.getClass()
+        .getDeclaredFields()) {
+    NotBlankValue rule =
+        field.getAnnotation(NotBlankValue.class);
+    if (rule == null) continue;
+    field.setAccessible(true);
+    Object value = field.get(target);
+    if (value == null || value.toString().isBlank()) {
+        throw new NewsValidationException(
+            field.getName() + ": " + rule.message());
+    }
+}</code></pre>
+    </div>
+    <div>
+      <div class="code-label">Stream API: отбор и сортировка</div>
+      <pre><code>return snapshot.stream()
+    .filter(article -&gt; sourceId == null
+        || article.getSource().getId().equals(sourceId))
+    .filter(article -&gt; !unreadOnly || !article.isRead())
+    .filter(article -&gt; normalizedQuery.isBlank()
+        || article.getTitle().toLowerCase()
+            .contains(normalizedQuery))
+    .map(this::toDto)
+    .distinct()
+    .sorted(Comparator.comparing(
+        ArticleDto::publishedAt).reversed())
+    .limit(limit)
+    .collect(Collectors.toCollection(ArrayList::new));</code></pre>
+      <div class="card" style="margin-top:11px"><h3>Ещё реализовано</h3><p>Два JPMS-дескриптора: <code>com.newsaggregator.core</code> и <code>com.newsaggregator.client</code>. CSV создаётся через <code>Files.createTempFile</code> и записывается в UTF-8 с BOM.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>ReflectiveValidator · NewsService · NewsExportService</span><span>08 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>08 · Инфраструктура</span><span>Локально и облако</span></div>
+  <div class="kicker">Сборка и развёртывание</div><h2>Docker и Railway</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr;gap:17px">
+    <div class="card"><h3>Локальный запуск</h3><ul><li>Dockerfile с двумя этапами: Maven + Java 25 для сборки и JRE 25 для запуска;</li><li>Docker Compose поднимает PostgreSQL 16 и Spring Boot;</li><li>Flyway применяет `V1__create_news_tables.sql`;</li><li>Actuator предоставляет health endpoint.</li></ul><pre><code>docker compose up --build</code></pre></div>
+    <div class="card"><h3>Публикация в Railway</h3><ul><li>Репозиторий проекта подключается из GitHub;</li><li>Railway собирает корневой Dockerfile;</li><li>PostgreSQL добавляется отдельным сервисом;</li><li>переменные `SPRING_DATASOURCE_*` связываются с БД;</li><li>домен создаётся в Networking.</li></ul><pre><code>healthcheckPath = "/actuator/health/readiness"
+server.port = ${PORT:8080}</code></pre></div>
+  </div>
+  <div class="good" style="margin-top:15px"><b>Проверка после деплоя:</b> запрос к `/actuator/health` должен вернуть JSON со статусом `UP`. Readiness-проверка дополнительно учитывает подключение к базе данных.</div>
+  <div class="footer"><span>Dockerfile · docker-compose.yml · railway.toml · Actuator</span><span>09 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>09 · Railway</span><span>Параметры публикации</span></div>
+  <div class="kicker">Что нужно настроить в Railway</div><h2>Переменные и адрес healthcheck</h2>
+  <div class="grid2" style="grid-template-columns:1.08fr .92fr;gap:16px">
+    <div>
+      <div class="code-label">Переменные сервиса приложения</div>
+      <pre><code>SPRING_DATASOURCE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}
+SPRING_DATASOURCE_USERNAME=${{Postgres.PGUSER}}
+SPRING_DATASOURCE_PASSWORD=${{Postgres.PGPASSWORD}}
+APP_REFRESH_INITIAL_DELAY_MS=60000
+APP_REFRESH_INTERVAL_MS=300000</code></pre>
+      <p class="muted" style="font-size:10.5pt"><code>Postgres</code> — имя сервиса базы данных. Если сервис назван иначе, замените эту часть в ссылках на переменные.</p>
+    </div>
+    <div class="card"><h3>Чек-лист после публикации</h3><ol style="padding-left:20px;margin-top:8px"><li>Подключить GitHub-репозиторий.</li><li>Добавить PostgreSQL-сервис.</li><li>Настроить переменные приложения.</li><li>Дождаться успешного deploy.</li><li>Сгенерировать публичный домен.</li><li>Открыть <code>/actuator/health</code>.</li></ol></div>
+  </div>
+  <div class="status" style="margin-top:18px"><b>Статус на момент подготовки презентации:</b> конфигурация Railway и healthcheck находятся в проекте, но публичный деплой ещё не выполнен в аккаунте владельца. Адрес сервиса нужно вставить после фактической публикации.</div>
+  <div style="margin-top:13px;background:#fff;border:1px dashed #9ab0d0;border-radius:10px;padding:12px 15px;font-size:12pt;color:#53657d">Публичный адрес после деплоя: <b>https://____________________.up.railway.app/actuator/health</b></div>
+  <div class="footer"><span>Деплой не считается завершённым до проверки ответа UP</span><span>10 / 11</span></div>
+</section>
+
+<section class="slide">
+  <div class="topline"><span>10 · Демонстрация</span><span>Итоги</span></div>
+  <div class="kicker">Сценарий защиты</div><h2>План демонстрации проекта</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr;gap:15px">
+    <div class="card"><h3>Функциональная часть</h3><ol><li>Показать работающий `/actuator/health` со статусом `UP`.</li><li>Показать сохранённые RSS-источники.</li><li>Обновить ленты и показать карточки новостей.</li><li>Выполнить поиск и фильтр непрочитанных.</li><li>Добавить источник RSS.</li><li>Отметить новость прочитанной.</li><li>Экспортировать CSV и открыть файл.</li></ol></div>
+    <div class="card"><h3>Техническая часть</h3><ol><li>Показать ER-схему и миграцию Flyway.</li><li>Показать `FeedAggregatorService` и `CompletableFuture`.</li><li>Показать операции Stream API и коллекции.</li><li>Показать `@NotBlankValue` и `ReflectiveValidator`.</li><li>Показать два `module-info.java`.</li><li>Показать Dockerfile и `railway.toml`.</li></ol></div>
+  </div>
+  <div class="good" style="margin-top:18px"><b>Итог:</b> проект объединяет десктопный клиент, REST-сервер, реляционную БД и асинхронный сбор RSS-лент. Основные темы Java 25 из задания представлены в исходном коде.</div>
+  <p style="margin-top:23px;font-size:25pt;font-weight:bold;color:#1c3b66">Спасибо за внимание!</p>
+  <div class="footer"><span>Агрегатор новостей · Вариант 6</span><span>11 / 11</span></div>
+</section>
+</body></html>

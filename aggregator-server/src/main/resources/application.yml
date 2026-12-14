@@ -2,9 +2,9 @@ spring:
   application:
     name: news-aggregator
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/newsdb}
-    username: ${SPRING_DATASOURCE_USERNAME:newsuser}
-    password: ${SPRING_DATASOURCE_PASSWORD:newspass}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:newsdb}}
+    username: ${SPRING_DATASOURCE_USERNAME:${PGUSER:newsuser}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${PGPASSWORD:newspass}}
     hikari:
       maximum-pool-size: 10
   jpa:
